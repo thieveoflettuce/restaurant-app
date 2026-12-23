@@ -1,19 +1,20 @@
 {
   "files": {
-    "main.css": "/restaurant-app/static/css/main.bcca576d.css",
-    "main.js": "/restaurant-app/static/js/main.730e77ba.js",
+    "main.css": "/restaurant-app/static/css/main.02983585.css",
+    "main.js": "/restaurant-app/static/js/main.ebbccf36.js",
     "static/js/453.af205ec6.chunk.js": "/restaurant-app/static/js/453.af205ec6.chunk.js",
-    "static/media/interior2.jpg": "/restaurant-app/static/media/interior2.ccbb1c08aec93ae5d460.jpg",
-    "static/media/provans-cropped.png": "/restaurant-app/static/media/provans-cropped.068f2b867808c2c2d686.png",
-    "static/media/white-logo-cropped.png": "/restaurant-app/static/media/white-logo-cropped.b1cc94a5110cf04d48c7.png",
-    "static/media/interior1.jpg": "/restaurant-app/static/media/interior1.1deab42fb93c3054bcb2.jpg",
+    "static/media/new-logo-wordmark.png": "/restaurant-app/static/media/new-logo-wordmark.19a322379c4de821dc55.png",
+    "static/media/new-logo-full.png": "/restaurant-app/static/media/new-logo-full.125639a4ae649886c013.png",
+    "static/media/new-logo-white-full.png": "/restaurant-app/static/media/new-logo-white-full.916c40ea933ea1bf55c3.png",
+    "static/media/interior2.jpg": "/restaurant-app/static/media/interior2.18500f4f42b5e9262835.jpg",
+    "static/media/new-logo-tagline.png": "/restaurant-app/static/media/new-logo-tagline.556f7926bbc3ee6916da.png",
     "index.html": "/restaurant-app/index.html",
-    "main.bcca576d.css.map": "/restaurant-app/static/css/main.bcca576d.css.map",
-    "main.730e77ba.js.map": "/restaurant-app/static/js/main.730e77ba.js.map",
+    "main.02983585.css.map": "/restaurant-app/static/css/main.02983585.css.map",
+    "main.ebbccf36.js.map": "/restaurant-app/static/js/main.ebbccf36.js.map",
     "453.af205ec6.chunk.js.map": "/restaurant-app/static/js/453.af205ec6.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.bcca576d.css",
-    "static/js/main.730e77ba.js"
+    "static/css/main.02983585.css",
+    "static/js/main.ebbccf36.js"
   ]
 }
