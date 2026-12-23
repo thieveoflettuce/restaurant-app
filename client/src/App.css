@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap');
 
 * {
   margin: 0;
@@ -256,12 +256,18 @@ body {
 }
 
 .hero-title {
-  /* Р¤РёРєСЃРёСЂСѓРµРј СЂР°Р·РјРµСЂ вЂ” h1 РґРµСЂР¶РёС‚ РјРµСЃС‚Рѕ РІ hero, РґР°Р¶Рµ РєРѕРіРґР° РІРЅСѓС‚СЂРµРЅРЅРёР№ span СѓР»РµС‚Р°РµС‚ РІ position: fixed */
+  /* Фиксируем размер — h1 держит место в hero, даже когда внутренний span улетает в position: fixed */
   width: min(60vw, 700px);
-  aspect-ratio: 3491 / 1187;
+  aspect-ratio: 3506 / 1426;
   margin: 0 auto 20px;
   position: relative;
   z-index: 101;
+}
+
+/* Общий бокс лого для hero и прелоадера — одинаковые пропорции = без рывка при morph */
+.provans-logo-box {
+  width: min(60vw, 700px);
+  aspect-ratio: 3506 / 1426;
 }
 
 .hero-title-image {
@@ -337,6 +343,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
+  align-items: stretch;
 }
 
 .today-card {
@@ -351,6 +358,8 @@ body {
   transition: transform 0.25s, box-shadow 0.25s;
   text-align: center;
   font-family: 'Montserrat', sans-serif;
+  min-height: 272px;
+  justify-content: center;
 }
 
 .today-card:hover {
@@ -358,10 +367,37 @@ body {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.13);
 }
 
-.today-card--music {
-  background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('../public/interior1.jpg') center/cover no-repeat;
-  color: #F5F0E7;
+.today-card--poster {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  min-height: 272px;
+  background: none;
   box-shadow: 0 6px 20px rgba(62, 58, 54, 0.18);
+}
+
+.today-card-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.today-card--poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.38));
+  pointer-events: none;
+}
+
+.today-card--poster .today-card-text {
+  position: relative;
+  z-index: 1;
+  color: #fff;
 }
 
 .today-card--offer {
@@ -600,13 +636,67 @@ button.contact-link-button:hover {
   gap: 15px;
 }
 
+.modal-field {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.modal-input-hint {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9e9488;
+  font-size: 16px;
+  font-family: 'Montserrat', sans-serif;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .modal-input {
-  padding: 15px;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 52px;
+  padding: 0 15px;
   border: 1px solid #D9C9B6;
   border-radius: 8px;
   font-size: 16px;
+  line-height: 1.25;
   font-family: 'Montserrat', sans-serif;
   background-color: white;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.modal-input::placeholder {
+  color: #9e9488;
+  opacity: 1;
+}
+
+.modal-input--date:not(:focus):invalid,
+.modal-input--time:not(:focus):invalid {
+  color: transparent;
+}
+
+.modal-input--date:focus,
+.modal-input--time:focus,
+.modal-input--date:valid,
+.modal-input--time:valid {
+  color: #3E3A36;
+}
+
+.modal-input[type="date"]::-webkit-date-and-time-value,
+.modal-input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.modal-input[type="number"]::-webkit-inner-spin-button,
+.modal-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .modal-input:focus {
@@ -871,6 +961,10 @@ button.contact-link-button:hover {
     .today-card {
       padding: 32px 24px;
     }
+
+    .today-card--poster {
+      padding: 0;
+    }
   .header {
     padding: 15px 20px;
     gap: 12px;
@@ -900,6 +994,10 @@ button.contact-link-button:hover {
   }
   
   .hero-title {
+    width: min(82vw, 560px);
+  }
+
+  .provans-logo-box {
     width: min(82vw, 560px);
   }
   

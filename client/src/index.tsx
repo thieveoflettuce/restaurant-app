@@ -8,8 +8,9 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ProvansPreloader from './components/ProvansPreloader';
 import ReviewWidget from './components/ReviewWidget';
 import { STROKE_PATHS } from './strokes-array';
-import logoSrc from './img/provans-cropped.png';
-import whiteLogoCropped from './img/white-logo-cropped.png';
+import logoSrc from './img/new-logo-wordmark.png';
+import morphLogoSrc from './img/new-logo-white-full.png';
+import taglineSrc from './img/new-logo-tagline.png';
 
 function RootShell() {
   const [siteReady, setSiteReady] = useState(false);
@@ -41,8 +42,9 @@ function RootShell() {
           strokePaths={STROKE_PATHS}
           background="cream"
           logoSrc={logoSrc}
-          morphLogoSrc={whiteLogoCropped}
-          morphTargetSelector=".hero-title-image"
+          morphLogoSrc={morphLogoSrc}
+          taglineSrc={taglineSrc}
+          morphTargetSelector=".hero-title"
           morphDuration={900}
         />
       )}

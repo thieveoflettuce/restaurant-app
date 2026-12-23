@@ -20,6 +20,23 @@ import { STROKE_PATHS } from '../strokes-array';
 
 const LOGO_DATA_URL = typeof window !== 'undefined' ? (window.PROVANS_LOGO_URL || null) : null;
 
+/**
+ * @param {object} props
+ * @param {boolean} [props.siteReady]
+ * @param {() => void} [props.onFinished]
+ * @param {number} [props.duration]
+ * @param {number} [props.minDisplay]
+ * @param {number} [props.fadeOut]
+ * @param {string} [props.background]
+ * @param {string | null} [props.tagline]
+ * @param {string | null} [props.taglineSrc]
+ * @param {number} [props.strokeWidth]
+ * @param {Array<{d: string, width?: number} | string>} [props.strokePaths]
+ * @param {string} [props.logoSrc]
+ * @param {string} [props.morphTargetSelector]
+ * @param {string} [props.morphLogoSrc]
+ * @param {number} [props.morphDuration]
+ */
 export default function ProvansPreloader({
   siteReady = false,
   onFinished,
@@ -28,6 +45,7 @@ export default function ProvansPreloader({
   fadeOut = 600,
   background = 'cream',
   tagline = null,
+  taglineSrc = null,
   strokeWidth = 130,
   strokePaths = STROKE_PATHS,
   logoSrc,
@@ -40,9 +58,10 @@ export default function ProvansPreloader({
   const targetElRef = useRef(null);
   const [taglineVisible, setTaglineVisible] = useState(false);
   const [animDone, setAnimDone] = useState(false);
-  const [phase, setPhase] = useState('drawing'); // drawing | morphing | done
+  const [phase, setPhase] = useState('drawing'); // drawing | settling | morphing | done
   const [morphStyle, setMorphStyle] = useState(null);
   const [bgFading, setBgFading] = useState(false);
+  const [showMorphLogo, setShowMorphLogo] = useState(false);
   const startedAt = useRef(0);
 
   // Анимация написания.
@@ -94,7 +113,7 @@ export default function ProvansPreloader({
         els[segIdx].setAttribute('stroke-dashoffset', 0);
         segIdx++;
         if (segIdx >= els.length) {
-          if (tagline) setTimeout(() => setTaglineVisible(true), 200);
+          if (tagline || taglineSrc) setTimeout(() => setTaglineVisible(true), 200);
           setTimeout(() => setAnimDone(true), 400);
           return;
         }
@@ -107,7 +126,7 @@ export default function ProvansPreloader({
 
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
-  }, [duration, strokeWidth, tagline, strokePaths]);
+  }, [duration, strokeWidth, tagline, taglineSrc, strokePaths]);
 
   // Триггер morph (или простой fade-out, если цели нет).
   useEffect(() => {
@@ -115,6 +134,7 @@ export default function ProvansPreloader({
     const minMs = minDisplay ?? (duration + 400);
     const elapsed = performance.now() - startedAt.current;
     const wait = Math.max(0, minMs - elapsed);
+    const settleMs = morphLogoSrc ? 280 : 0;
 
     const t = setTimeout(() => {
       const source = morphRef.current;
@@ -133,38 +153,50 @@ export default function ProvansPreloader({
         return;
       }
 
-      const sourceRect = source.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
+      // Сначала на месте сводим к тому же asset, что в hero — без прыжка текста.
+      setPhase('settling');
+      setShowMorphLogo(true);
 
-      const sx = targetRect.width / sourceRect.width;
-      const sy = targetRect.height / sourceRect.height;
-      const tx =
-        (targetRect.left + targetRect.width / 2) -
-        (sourceRect.left + sourceRect.width / 2);
-      const ty =
-        (targetRect.top + targetRect.height / 2) -
-        (sourceRect.top + sourceRect.height / 2);
+      const runMorph = () => {
+        const sourceRect = source.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
 
-      // Прячем целевой элемент на время morph, чтобы не было двойника.
-      target.style.opacity = '0';
-      targetElRef.current = target;
+        // Равномерный scale — тот же aspect у source и hero, без сжатия/дёрганья.
+        const scale = targetRect.width / sourceRect.width;
+        const tx =
+          (targetRect.left + targetRect.width / 2) -
+          (sourceRect.left + sourceRect.width / 2);
+        const ty =
+          (targetRect.top + targetRect.height / 2) -
+          (sourceRect.top + sourceRect.height / 2);
 
-      setMorphStyle({
-        transform: `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`,
-      });
-      setBgFading(true);
-      setPhase('morphing');
+        // Прячем целевой элемент на время morph, чтобы не было двойника.
+        target.style.opacity = '0';
+        targetElRef.current = target;
 
-      setTimeout(() => {
-        if (targetElRef.current) {
-          // В тот же кадр, что и unmount: убираем inline-стиль —
-          // hero-title-image сразу появляется на финальной позиции.
-          targetElRef.current.style.opacity = '';
-          targetElRef.current = null;
-        }
-        onFinished && onFinished();
-        window.dispatchEvent(new Event('provans-preloader-done'));
-      }, morphDuration);
+        setMorphStyle({
+          transform: `translate(${tx}px, ${ty}px) scale(${scale})`,
+        });
+        setBgFading(true);
+        setPhase('morphing');
+
+        setTimeout(() => {
+          if (targetElRef.current) {
+            // В тот же кадр, что и unmount: убираем inline-стиль —
+            // hero-title сразу появляется на финальной позиции.
+            targetElRef.current.style.opacity = '';
+            targetElRef.current = null;
+          }
+          onFinished && onFinished();
+          window.dispatchEvent(new Event('provans-preloader-done'));
+        }, morphDuration);
+      };
+
+      if (settleMs) {
+        setTimeout(runMorph, settleMs);
+      } else {
+        runMorph();
+      }
     }, wait);
 
     return () => clearTimeout(t);
@@ -176,6 +208,7 @@ export default function ProvansPreloader({
     minDisplay,
     fadeOut,
     morphTargetSelector,
+    morphLogoSrc,
     morphDuration,
     onFinished,
   ]);
@@ -199,7 +232,10 @@ export default function ProvansPreloader({
 
   const src = logoSrc || LOGO_DATA_URL;
   const isMorphing = phase === 'morphing';
+  const isSettling = phase === 'settling';
+  const hideDrawLayer = isMorphing || isSettling || showMorphLogo;
   const fadeMs = isMorphing ? morphDuration : fadeOut;
+  const logoSwapMs = 280;
 
   return (
     <div
@@ -235,9 +271,10 @@ export default function ProvansPreloader({
       >
         <div
           ref={morphRef}
+          className="provans-logo-box"
           style={{
-            width: 'min(60vw, 700px)',
-            aspectRatio: '3491 / 1187',
+            // Тот же бокс, что и .hero-title — morph без смены пропорций.
+            position: 'relative',
             transformOrigin: 'center center',
             transition: isMorphing
               ? `transform ${morphDuration}ms cubic-bezier(0.4, 0, 0.2, 1)`
@@ -246,62 +283,100 @@ export default function ProvansPreloader({
             ...(morphStyle || {}),
           }}
         >
-          <svg
-            ref={svgRef}
-            viewBox="0 0 3491 1187"
-            xmlns="http://www.w3.org/2000/svg"
-            style={{ width: '100%', height: '100%', display: 'block' }}
-            aria-label="Прованс"
-          >
-            <defs>
-              <mask id="provans-reveal" maskUnits="userSpaceOnUse" x="-200" y="-200" width="3891" height="1587">
-                <rect x="-200" y="-200" width="3891" height="1587" fill="black" />
-                <g id="brushGroup" fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-              </mask>
-            </defs>
-            {src && (
-              <image
-                href={src}
-                x="0" y="0" width="3491" height="1187"
-                preserveAspectRatio="none"
-                mask="url(#provans-reveal)"
-                style={{
-                  opacity: isMorphing && morphLogoSrc ? 0 : 1,
-                  transition: `opacity ${Math.round(morphDuration * 0.55)}ms ease-out`,
-                }}
-              />
-            )}
-            {morphLogoSrc && (
-              <image
-                href={morphLogoSrc}
-                x="0" y="0" width="3491" height="1187"
-                preserveAspectRatio="none"
-                style={{
-                  opacity: isMorphing ? 1 : 0,
-                  transition: `opacity ${Math.round(morphDuration * 0.55)}ms ease-in`,
-                }}
-              />
-            )}
-          </svg>
-        </div>
-
-        {tagline && (
+          {/* Слой прорисовки: wordmark + подпись (как в полном лого). */}
           <div
             style={{
-              marginTop: 18,
-              fontFamily: "'Cormorant Garamond', Georgia, serif",
-              fontStyle: 'italic',
-              fontSize: 'clamp(14px, 1.8vw, 22px)',
-              letterSpacing: '0.18em',
-              color: background === 'ink' ? '#c9b676' : '#8b7a3f',
-              opacity: isMorphing ? 0 : (taglineVisible ? 1 : 0),
-              transform: taglineVisible ? 'translateY(0)' : 'translateY(8px)',
-              transition: `opacity ${isMorphing ? Math.round(morphDuration * 0.5) : 700}ms ease-out, transform 700ms ease-out`,
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: hideDrawLayer ? 0 : 1,
+              transition: `opacity ${logoSwapMs}ms ease-out`,
             }}
           >
-            {tagline}
+            <div style={{ width: '100%', aspectRatio: '3491 / 1187' }}>
+              <svg
+                ref={svgRef}
+                viewBox="0 0 3491 1187"
+                xmlns="http://www.w3.org/2000/svg"
+                style={{ width: '100%', height: '100%', display: 'block' }}
+                aria-label="Прованс"
+              >
+                <defs>
+                  <mask id="provans-reveal" maskUnits="userSpaceOnUse" x="-200" y="-200" width="3891" height="1587">
+                    <rect x="-200" y="-200" width="3891" height="1587" fill="black" />
+                    <g id="brushGroup" fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+                  </mask>
+                </defs>
+                {src && (
+                  <image
+                    href={src}
+                    x="0" y="0" width="3491" height="1187"
+                    preserveAspectRatio="none"
+                    mask="url(#provans-reveal)"
+                  />
+                )}
+              </svg>
+            </div>
+
+            {taglineSrc && (
+              <img
+                src={taglineSrc}
+                alt=""
+                aria-hidden="true"
+                style={{
+                  display: 'block',
+                  width: '48%',
+                  height: 'auto',
+                  marginTop: '2.5%',
+                  opacity: taglineVisible ? 1 : 0,
+                  transform: taglineVisible ? 'translateY(0)' : 'translateY(8px)',
+                  transition: 'opacity 700ms ease-out, transform 700ms ease-out',
+                }}
+              />
+            )}
+
+            {!taglineSrc && tagline && (
+              <div
+                style={{
+                  marginTop: 18,
+                  fontFamily: "'Cormorant Garamond', Georgia, serif",
+                  fontStyle: 'italic',
+                  fontSize: 'clamp(14px, 1.8vw, 22px)',
+                  letterSpacing: '0.18em',
+                  color: background === 'ink' ? '#c9b676' : '#8b7a3f',
+                  opacity: taglineVisible ? 1 : 0,
+                  transform: taglineVisible ? 'translateY(0)' : 'translateY(8px)',
+                  transition: 'opacity 700ms ease-out, transform 700ms ease-out',
+                }}
+              >
+                {tagline}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Финальный кадр morph = тот же asset, что в hero — без прыжка текста. */}
+          {morphLogoSrc && (
+            <img
+              src={morphLogoSrc}
+              alt=""
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                objectPosition: 'center',
+                opacity: showMorphLogo ? 1 : 0,
+                transition: `opacity ${logoSwapMs}ms ease-in`,
+                filter: 'drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3))',
+              }}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

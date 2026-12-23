@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import api from './api';
 import { useNavigate, useLocation } from 'react-router-dom';
 import './App.css';
 import HeroBackground from './components/HeroBackground';
 import { HOME_GALLERY_PHOTOS, galleryPhotoUrl } from './galleryMedia';
-import provansCroppedLogo from './img/provans-cropped.png';
-import whiteLogoCropped from './img/white-logo-cropped.png';
+import provansCroppedLogo from './img/new-logo-full.png';
+import whiteLogoCropped from './img/new-logo-white-full.png';
 
 function App() {
   const navigate = useNavigate();
@@ -71,7 +70,6 @@ function App() {
 
   const [isMusicOpen, setIsMusicOpen] = useState(false);
   const [isOfferOpen, setIsOfferOpen] = useState(false);
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -239,35 +237,6 @@ function App() {
     };
   }, [measureHeroLogo]);
 
-  const [bookingForm, setBookingForm] = useState({
-    date: '', time: '', guests: '', name: '', phone: ''
-  });
-  const [bookingSuccess, setBookingSuccess] = useState(false);
-  const [bookingError, setBookingError] = useState('');
-
-  const handleBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBookingError('');
-    try {
-      await api.post('/api/bookings', bookingForm);
-      setBookingSuccess(true);
-      setBookingForm({ date: '', time: '', guests: '', name: '', phone: '' });
-      setTimeout(() => {
-        setBookingSuccess(false);
-        setIsBookingOpen(false);
-      }, 2000);
-    } catch (err: any) {
-      setBookingError(err.response?.data?.error || 'Ошибка при бронировании');
-    }
-  };
-
-  const openBooking = () => {
-    setBookingForm({ date: '', time: '', guests: '', name: '', phone: '' });
-    setBookingSuccess(false);
-    setBookingError('');
-    setIsBookingOpen(true);
-  };
-
   return (
     <div className="app">
       <header className="header">
@@ -352,17 +321,15 @@ function App() {
               <span className="hero-lunch-timer">{lunchTimer || breakfastTimer}</span>
             )}
           </p>
-          <button className="hero-btn" onClick={openBooking}>
-            Забронировать столик
-          </button>
         </div>
       </section>
 
       <section className="today">
         <h2 className="section-title">Сегодня в ресторане</h2>
         <div className="today-cards">
-          <button type="button" className="today-card today-card--music" onClick={() => setIsMusicOpen(true)}>
-            <span className="today-card-text">Живая музыка в&nbsp;четверг, пятницу и&nbsp;субботу</span>
+          <button type="button" className="today-card today-card--poster" onClick={() => setIsMusicOpen(true)}>
+            <img src={`${process.env.PUBLIC_URL}/ny-corporate.jpg`} alt="" className="today-card-poster" />
+            <span className="today-card-text">Новогодние корпоративы</span>
           </button>
           <button type="button" className="today-card today-card--offer" onClick={() => setIsOfferOpen(true)}>
             <span className="today-card-text">Новое спец. предложение</span>
@@ -446,28 +413,6 @@ function App() {
         </div>
       </footer>
 
-      {isBookingOpen && (
-        <div className="modal-overlay" onMouseDown={() => setIsBookingOpen(false)}>
-          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
-            <h3 className="modal-title">Забронировать столик</h3>
-            {bookingSuccess ? (
-              <p className="booking-success">Столик успешно забронирован!</p>
-            ) : (
-              <form className="modal-form" onSubmit={handleBookingSubmit}>
-                <input type="date" className="modal-input" value={bookingForm.date} onChange={e => setBookingForm({ ...bookingForm, date: e.target.value })} required />
-                <input type="time" className="modal-input" value={bookingForm.time} onChange={e => setBookingForm({ ...bookingForm, time: e.target.value })} required />
-                <input type="number" placeholder="Количество гостей" className="modal-input" min="1" max="20" value={bookingForm.guests} onChange={e => setBookingForm({ ...bookingForm, guests: e.target.value })} required />
-                <input type="text" placeholder="Ваше имя" className="modal-input" value={bookingForm.name} onChange={e => setBookingForm({ ...bookingForm, name: e.target.value })} required />
-                <input type="tel" placeholder="Телефон" className="modal-input" value={bookingForm.phone} onChange={e => setBookingForm({ ...bookingForm, phone: e.target.value })} required />
-                {bookingError && <p className="form-error">{bookingError}</p>}
-                <button type="submit" className="modal-submit">Забронировать</button>
-              </form>
-            )}
-            <button className="modal-close" onClick={() => setIsBookingOpen(false)}>×</button>
-          </div>
-        </div>
-      )}
-
       {selectedImage && (
         <div className="modal-overlay" onMouseDown={() => setSelectedImage(null)}>
           <div className="modal-content image-modal" onMouseDown={(e) => e.stopPropagation()}>
@@ -480,14 +425,13 @@ function App() {
       {isMusicOpen && (
         <div className="modal-overlay" onMouseDown={() => setIsMusicOpen(false)}>
           <div className="modal-content today-modal" onMouseDown={(e) => e.stopPropagation()}>
-            <h3 className="today-modal-title">Живая музыка</h3>
+            <h3 className="today-modal-title">Новогодние корпоративы</h3>
             <p className="today-modal-body">
-              Вечера с живым звуком в атмосфере Прованса — идеальный повод собраться с близкими за столом у Сожа.
+              Сейчас в «Провансе» проходят корпоративы. Свободные даты ещё есть — можно собрать команду за одним столом у Сожа.
             </p>
             <p className="today-modal-body">
-              Уточняйте расписание выступлений и бронируйте столик заранее — в выходные места разбирают быстро.
+              Позвоните <a href="tel:+375447730303" className="contact-link">+375 44 773-03-03</a>, подскажем меню и забронируем вечер.
             </p>
-            <button className="hero-btn today-modal-btn" onClick={() => { setIsMusicOpen(false); openBooking(); }}>Забронировать столик</button>
             <button className="modal-close" onClick={() => setIsMusicOpen(false)}>×</button>
           </div>
         </div>
@@ -503,7 +447,6 @@ function App() {
             <p className="today-modal-body">
               Забронируйте столик и спросите официанта о действующих предложениях в день визита.
             </p>
-            <button className="hero-btn today-modal-btn" onClick={() => { setIsOfferOpen(false); openBooking(); }}>Забронировать столик</button>
             <button className="modal-close" onClick={() => setIsOfferOpen(false)}>×</button>
           </div>
         </div>

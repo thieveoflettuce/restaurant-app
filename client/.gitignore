@@ -11,6 +11,9 @@
 # production
 /build
 
+# Hero video is ~373 MB and stays on the live server, not in GitHub.
+/public/herovideo.mp4
+
 # misc
 .DS_Store
 .env.local

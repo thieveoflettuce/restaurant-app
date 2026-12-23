@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../App.css';
-import provansCroppedLogo from '../img/provans-cropped.png';
+import provansCroppedLogo from '../img/new-logo-full.png';
 import { GALLERY_PHOTOS, GALLERY_VIDEOS, galleryPhotoUrl, galleryVideoUrl } from '../galleryMedia';
 
 export default function GalleryPage() {
